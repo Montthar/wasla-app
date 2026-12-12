@@ -9,7 +9,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,12 +43,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
@@ -67,6 +71,7 @@ import com.example.bluetooth.ConnectionState
 import com.example.data.local.UserPreferencesRepository
 import com.example.firebase.WaslaFirestoreRepository
 import com.example.firebase.configureAppCheck
+import com.example.firebase.hasConfiguredFirebaseApp
 import com.example.ui.BlueChatViewModel
 import com.example.ui.WaslaAiViewModel
 import com.example.ui.WaslaCloudViewModel
@@ -148,7 +153,19 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun WaslaRoot(btViewModel: BlueChatViewModel = viewModel()) {
+fun WaslaRoot() {
+  val context = LocalContext.current
+  val firebaseConfigured = remember { hasConfiguredFirebaseApp(context) }
+  if (!firebaseConfigured) {
+    FirebaseSetupRequiredScreen()
+    return
+  }
+
+  WaslaConfiguredRoot()
+}
+
+@Composable
+private fun WaslaConfiguredRoot(btViewModel: BlueChatViewModel = viewModel()) {
   val btUiState by btViewModel.uiState.collectAsStateWithLifecycle()
   val auth = Firebase.auth
   val currentUser by
@@ -167,6 +184,27 @@ fun WaslaRoot(btViewModel: BlueChatViewModel = viewModel()) {
         )
       }
     }
+  }
+}
+
+@Composable
+private fun FirebaseSetupRequiredScreen() {
+  Column(
+    modifier = Modifier.fillMaxSize().padding(24.dp),
+    verticalArrangement = Arrangement.Center,
+    horizontalAlignment = Alignment.CenterHorizontally,
+  ) {
+    Text(
+      text = stringResource(R.string.firebase_setup_required_title),
+      style = MaterialTheme.typography.headlineSmall,
+      textAlign = TextAlign.Center,
+    )
+    Text(
+      text = stringResource(R.string.firebase_setup_required_message),
+      modifier = Modifier.padding(top = 12.dp),
+      style = MaterialTheme.typography.bodyLarge,
+      textAlign = TextAlign.Center,
+    )
   }
 }
 

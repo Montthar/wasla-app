@@ -6,6 +6,7 @@ import com.example.bluetooth.WireCodec
 import com.example.bluetooth.WirePacket
 import com.example.firebase.WaslaIdPolicy
 import com.example.firebase.WaslaThemeMode
+import com.example.firebase.hasConfiguredFirebaseApp
 import com.example.ui.theme.WaslaThemesCatalog
 import com.example.ui.theme.colorSchemeForTheme
 import java.io.ByteArrayInputStream
@@ -29,6 +30,12 @@ class ExampleRobolectricTest {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val appName = context.getString(R.string.app_name)
     assertEquals("وصلة", appName)
+  }
+
+  @Test
+  fun `missing Firebase configuration is detected without initializing Firebase`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    assertFalse(hasConfiguredFirebaseApp(context))
   }
 
   @Test
