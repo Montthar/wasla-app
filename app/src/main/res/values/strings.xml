@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">وصلة</string>
+    <string name="default_web_client_id">replace-with-your-firebase-web-client-id</string>
 
     <!-- Navigation -->
     <string name="nav_chats">المحادثات</string>
